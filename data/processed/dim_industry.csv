@@ -1,0 +1,17 @@
+industry_key,industry_subgroup,industry_group,is_published,is_food_related
+1,Supermarket and grocery stores,Food retailing,True,True
+2,Liquor retailing,Food retailing,True,True
+3,Other specialised food retailing,Food retailing,True,True
+4,"Furniture, floor coverings, houseware and textile goods retailing",Household goods retailing,True,False
+5,Electrical and electronic goods retailing,Household goods retailing,True,False
+6,"Hardware, building and garden supplies retailing",Household goods retailing,True,False
+7,Clothing retailing,"Clothing, footwear and personal accessory retailing",True,False
+8,Footwear and other personal accessory retailing,"Clothing, footwear and personal accessory retailing",True,False
+9,Department stores,Department stores,True,False
+10,Newspaper and book retailing,Other retailing,True,False
+11,Other recreational goods retailing,Other retailing,True,False
+12,"Pharmaceutical, cosmetic and toiletry goods retailing",Other retailing,True,False
+13,Other retailing n.e.c.,Other retailing,True,False
+14,"Cafes, restaurants and catering services","Cafes, restaurants and takeaway food services",True,True
+15,Takeaway food services,"Cafes, restaurants and takeaway food services",True,True
+16,Not published separately,Not published separately,False,False

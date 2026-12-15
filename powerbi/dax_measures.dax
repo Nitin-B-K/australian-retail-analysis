@@ -1,0 +1,85 @@
+// ============================================================
+// DAX measures - Australian Retail Turnover dashboard
+// Create a blank table called _Measures (Home > Enter data > Load)
+// and add each measure below to it (Modeling > New measure).
+// dim_date is monthly, so Power BI will not mark it as a date table (it needs daily dates).
+// Time-intelligence measures therefore add REMOVEFILTERS ( dim_date ) themselves.
+// The is_* flag columns load as True/False, so they are compared with TRUE () / FALSE ().
+// ============================================================
+
+// ---------- Base ----------
+Turnover ($m) =
+SUM ( fact_retail_turnover[turnover_m] )
+
+Turnover ($bn) =
+DIVIDE ( [Turnover ($m)], 1000 )
+
+// ---------- Time intelligence ----------
+Turnover PY ($m) =
+CALCULATE ( [Turnover ($m)], SAMEPERIODLASTYEAR ( dim_date[month_start] ), REMOVEFILTERS ( dim_date ) )
+
+YoY Growth % =
+VAR Curr = [Turnover ($m)]
+VAR Prev = [Turnover PY ($m)]
+RETURN IF ( NOT ISBLANK ( Prev ), DIVIDE ( Curr - Prev, Prev ) )
+
+Turnover FYTD ($m) =
+CALCULATE ( [Turnover ($m)], DATESYTD ( dim_date[month_start], "30/6" ), REMOVEFILTERS ( dim_date ) )
+
+Turnover Rolling 12M ($m) =
+CALCULATE (
+    [Turnover ($m)],
+    DATESINPERIOD ( dim_date[month_start], MAX ( dim_date[month_start] ), -12, MONTH ),
+    REMOVEFILTERS ( dim_date )
+)
+
+// ---------- Share and mix ----------
+Share of National % =
+DIVIDE (
+    [Turnover ($m)],
+    CALCULATE ( [Turnover ($m)], REMOVEFILTERS ( dim_state ) )
+)
+
+Share of All Industries % =
+DIVIDE (
+    [Turnover ($m)],
+    CALCULATE ( [Turnover ($m)], REMOVEFILTERS ( dim_industry ) )
+)
+
+Food Share % =
+DIVIDE (
+    CALCULATE ( [Turnover ($m)], dim_industry[is_food_related] = TRUE () ),
+    [Turnover ($m)]
+)
+
+// ---------- Seasonality ----------
+Avg Monthly Turnover ($m) =
+AVERAGEX ( VALUES ( dim_date[month_start] ), [Turnover ($m)] )
+
+December Uplift % =
+VAR DecAvg =
+    CALCULATE ( [Avg Monthly Turnover ($m)], dim_date[is_december] = TRUE () )
+VAR AllAvg =
+    CALCULATE ( [Avg Monthly Turnover ($m)], REMOVEFILTERS ( dim_date[month_number], dim_date[month_name], dim_date[is_december] ) )
+RETURN DIVIDE ( DecAvg, AllAvg ) - 1
+
+// ---------- COVID comparison ----------
+Turnover 2019 ($m) =
+CALCULATE ( [Turnover ($m)], REMOVEFILTERS ( dim_date ), dim_date[year] = 2019 )
+
+Index vs 2019 =
+DIVIDE ( [Turnover ($m)], [Turnover 2019 ($m)] ) * 100
+
+// ---------- Data quality ----------
+Derived (Not Published) Share % =
+DIVIDE (
+    CALCULATE ( [Turnover ($m)], dim_industry[is_published] = FALSE () ),
+    [Turnover ($m)]
+)
+
+// ---------- Dynamic titles ----------
+Latest Month Label =
+"Data to " & FORMAT ( CALCULATE ( MAX ( dim_date[month_start] ), ALL ( dim_date ) ), "mmmm yyyy" )
+
+Selected Period Label =
+FORMAT ( MIN ( dim_date[month_start] ), "mmm yyyy" ) & " - " & FORMAT ( MAX ( dim_date[month_start] ), "mmm yyyy" )
